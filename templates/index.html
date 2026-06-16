@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Python Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .calculator-card {
+            background-color: #ffffff;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            width: 320px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; /* Ensures padding does not affect width */
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result-container {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <h2>Simple Calculator</h2>
+    
+    <div class="form-group">
+        <label for="num1">First Number:</label>
+        <input type="number" id="num1" placeholder="Enter first number" step="any">
+    </div>
+    
+    <div class="form-group">
+        <label for="operator">Operator:</label>
+        <select id="operator">
+            <option value="+">Plus (+)</option>
+            <option value="-">Minus (-)</option>
+            <option value="*">Multiply (*)</option>
+            <option value="/">Divide (/)</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="num2">Second Number:</label>
+        <input type="number" id="num2" placeholder="Enter second number" step="any">
+    </div>
+    
+    <button onclick="performCalculation()">Calculate</button>
+    
+    <div id="resultBox" class="result-container hidden"></div>
+</div>
+
+<script>
+    function performCalculation() {
+        const num1 = document.getElementById('num1').value;
+        const num2 = document.getElementById('num2').value;
+        const operator = document.getElementById('operator').value;
+        const resultBox = document.getElementById('resultBox');
+
+        // Simple frontend validation
+        if (num1 === '' || num2 === '') {
+            resultBox.className = "result-container error";
+            resultBox.innerText = "Please fill in both numbers.";
+            resultBox.classList.remove('hidden');
+            return;
+        }
+
+        // Prepare the payload
+        const payload = {
+            num1: num1,
+            num2: num2,
+            operator: operator
+        };
+
+        // Send a POST request to the Flask backend
+        fetch('/calculate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(response => {
+            return response.json().then(data => {
+                if (!response.ok) {
+                    throw new Error(data.error || 'Something went wrong');
+                }
+                return data;
+            });
+        })
+        .then(data => {
+            // Display successful result
+            resultBox.className = "result-container success";
+            resultBox.innerText = "Result: " + data.result;
+            resultBox.classList.remove('hidden');
+        })
+        .catch(error => {
+            // Display error message
+            resultBox.className = "result-container error";
+            resultBox.innerText = error.message;
+            resultBox.classList.remove('hidden');
+        });
+    }
+</script>
+
+</body>
+</html>
